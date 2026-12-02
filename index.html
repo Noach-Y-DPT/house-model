@@ -1627,31 +1627,26 @@ DATA.ward.forEach(w=>box(G.upper,w[0],w[1],w[2],w[3],320,560,mats.wood));
   prof([[-W/2-3,50],[W/2+3,50],[W/2+3,53.2],[W/2,56],[0,63],[-W/2,56],[-W/2-3,53.2]].map(p=>p),D+4,xB-2,ironM);   // arched hood with the rim
   box(g,xB+8,yc-22,xB+D-8,yc+22,59,63.5,ironL,false);                                      // flat top plate
   [-12,12].forEach(d=>[0,1,2,3,4].forEach(k=>box(g,xB+12+k*3.4,yc+d-6,xB+13.6+k*3.4,yc+d+6,63.5,64.1,backM,false)));   // grills
-  // flue (world coords, cm): rises to 195, shallow (28 deg) leg across the stair void to the west wall of the void (y=582), 90 deg turn along that wall
-  // (rising 2.5%) to the south wall, through the wall, then a thicker silver pipe rises vertically along the outside of the south wall to an H-cap under the eave
-  const R=6, RO=15, FX=SX, FY=SY+3, z0=63.5, z1=195, WX=200, WY=582, zW=343, zS=zW+(WX-6)*0.025, WALL_IN=22.7, WALL_OUT=0, OX=-17, hz=470;
+  // flue (world coords, cm): rises to 195, shallow leg (~20 deg) across the stair void to the west wall of the void (y=582), 90 deg turn along that wall,
+  // then climbs at 45 deg along the wall to the south wall, through the wall; outside a thicker silver pipe turns up to an H-cap under the eave
+  const R=6, RO=15, FX=SX, FY=SY+3, z0=63.5, z1=195, WX=140, WY=582, zW=298, WALL_IN=22.7, WALL_OUT=0, OX=-17, hz=485;
   const G0=G.ground, GU=G.upper, V=(x,z,y)=>new THREE.Vector3(x*M,z*M,y*M);
   const sph=(gr,x,z,y,r,m)=>{ const q=new THREE.Mesh(new THREE.SphereGeometry(r*M,16,12),m); q.position.set(x*M,z*M,y*M); q.castShadow=true; gr.add(q); };
   const seg=(gr,a,b,r,m)=>{ const A=V(a[0],a[2],a[1]), B=V(b[0],b[2],b[1]), d=B.clone().sub(A), L=d.length();
     const c=new THREE.Mesh(new THREE.CylinderGeometry(r*M,r*M,L,24),m); c.position.copy(A.clone().add(B).multiplyScalar(.5)); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); c.castShadow=c.receiveShadow=true; gr.add(c); };
   cyl(G0,R,z1-z0,FX,(z0+z1)/2,FY,flueM); cyl(G0,R+2,3,FX,65,FY,flueM); sph(G0,FX,z1,FY,R+.8,flueM);
-  // leg 1 is split where it crosses the upper floor level (z=320) so each part lives in its own floor group
-  const leg=t=>[FX+(WX-FX)*t, FY+(WY-FY)*t, z1+(zW-z1)*t], tc=(320-z1)/(zW-z1);
-  seg(G0,leg(0),leg(tc),R,flueM); seg(GU,leg(tc),leg(1),R,flueM);
-  sph(GU,WX,zW,WY,R+.8,flueM);
-  // horizontal run along the west wall of the void, up to the south wall
-  const pS=[WALL_IN,WY,zS], pO=[WALL_OUT,WY,zS-(WALL_IN-WALL_OUT)*0.025];
-  seg(GU,[WX,WY,zW],pS,R,flueM); seg(GU,pS,pO,R,flueM);
-  [[130,0],[60,0]].forEach(([x])=>{ const z=zW+(WX-x)*0.025; box(GU,x-1.5,573.8,x+1.5,WY-R+1,z-2,z+2,flueM,false); box(GU,x-3,WY-R-1,x+3,WY+R+1,z-R-2,z-R,flueM,false); });   // wall brackets
-  cyl(GU,R+2.5,3,FX,330,FY,flueM);
-  // outside: silver thick pipe, rises vertically along the south wall to the H-cap
-  const zO=pO[2];
+  seg(G0,[FX,FY,z1],[WX,WY,zW],R,flueM); sph(G0,WX,zW,WY,R+.8,flueM);                       // shallow leg across the void, elbow at the west wall
+  // 45-degree climb along the west wall of the void to the south wall; split where it passes the upper floor level (z=320)
+  const zAt=x=>zW+(WX-x), xc=WX-(320-zW);
+  seg(G0,[WX,WY,zW],[xc,WY,320],R,flueM); seg(GU,[xc,WY,320],[WALL_IN,WY,zAt(WALL_IN)],R,flueM); seg(GU,[WALL_IN,WY,zAt(WALL_IN)],[WALL_OUT,WY,zAt(WALL_OUT)],R,flueM);
+  [110,70].forEach(x=>{ const z=zAt(x); box(GU,x-1.5,573.8,x+1.5,WY-R+1,z-2,z+2,flueM,false); box(GU,x-3,WY-R-1,x+3,WY+R+1,z-R-2,z-R,flueM,false); });   // wall brackets
+  // outside: silver thick pipe continues up through the wall, turns vertical and ends in an H-cap
+  const zO=zAt(WALL_OUT), zE=zO+(WALL_OUT-OX);
   box(GU,WALL_OUT-1,WY-RO-3,WALL_OUT,WY+RO+3,zO-RO-3,zO+RO+3,silverM,false);                  // wall plate
-  seg(GU,[WALL_OUT,WY,zO],[OX,WY,zO],RO,silverM); sph(GU,OX,zO,WY,RO+.8,silverM);
-  const col=new THREE.Mesh(new THREE.CylinderGeometry(RO*M,RO*M,(hz-zO)*M,28),silverM); col.position.set(OX*M,((zO+hz)/2)*M,WY*M); col.castShadow=true; GU.add(col);
-  [zO+60,zO+110].forEach(z=>cyl(GU,RO+2,3,OX,z,WY,silverM));
-  // wall brackets for the outside pipe
-  [zO+70,zO+135].forEach(z=>box(GU,WALL_OUT-.3,WY-4,OX+RO-2,WY+4,z-2,z+2,silverM,false));
+  seg(GU,[WALL_OUT,WY,zO],[OX,WY,zE],RO,silverM); sph(GU,OX,zE,WY,RO+.8,silverM);
+  const col=new THREE.Mesh(new THREE.CylinderGeometry(RO*M,RO*M,(hz-zE)*M,28),silverM); col.position.set(OX*M,((zE+hz)/2)*M,WY*M); col.castShadow=true; GU.add(col);
+  [zE+18,zE+34].forEach(z=>cyl(GU,RO+2,3,OX,z,WY,silverM));
+  box(GU,WALL_OUT-.3,WY-4,OX+RO-2,WY+4,zE+14,zE+18,silverM,false);                            // wall bracket
   // H-cap
   cyl(GU,RO+2,4,OX,hz,WY,silverM);
   const hr=9, hl=62, bar=cyl(GU,hr,hl*2,OX,hz+14,WY,silverM); bar.rotation.x=Math.PI/2;
