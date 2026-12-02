@@ -1596,7 +1596,7 @@ DATA.ward.forEach(w=>box(G.upper,w[0],w[1],w[2],w[3],320,560,mats.wood));
       put(a+.5,e-.5,d,2,39,mats.wood); }
   });
 })();
-// gas stove at the south wall of the living room where the table/chair under the stairs used to be (back against the wall, facing north); the flue rises 50 cm,
+// gas stove at the south wall of the living room where the table/chair under the stairs used to be (back against the wall, facing north); the flue rises to 195 cm,
 // bends 45 deg toward the middle of the stair void, then rises straight beside the wall under the projector screen, through the upper floor and out through the roof
 (function(){
   // cast-iron gas stove modelled on the owner's photo: arched hood with grilled top plate, arched glass door with ceramic logs, ash drawer, cast feet
@@ -1628,7 +1628,7 @@ DATA.ward.forEach(w=>box(G.upper,w[0],w[1],w[2],w[3],320,560,mats.wood));
   box(g,xB+8,yc-22,xB+D-8,yc+22,59,63.5,ironL,false);                                      // flat top plate
   [-12,12].forEach(d=>[0,1,2,3,4].forEach(k=>box(g,xB+12+k*3.4,yc+d-6,xB+13.6+k*3.4,yc+d+6,63.5,64.1,backM,false)));   // grills
   // flue: world coordinates (cm). base above the stove top, 45-degree offset toward the stair void, then vertical beside the wall under the projector screen
-  const R=6, RO=15, FX=SX, FY=SY+3, TX=275, TY=715, z0=63.5, z1=112, hd=Math.hypot(TX-FX,TY-FY), z2=z1+hd;
+  const R=6, RO=15, FX=SX, FY=SY+3, TX=275, TY=715, z0=63.5, z1=195, hd=Math.hypot(TX-FX,TY-FY), z2=z1+hd;
   const roofTop=topS(TX), zExit=roofTop-4, zTop=roofTop+90;
   const G0=G.ground, sph=(gr,x,z,y,r,m)=>{ const q=new THREE.Mesh(new THREE.SphereGeometry(r*M,16,12),m); q.position.set(x*M,z*M,y*M); q.castShadow=true; gr.add(q); };
   cyl(G0,R,z1-z0,FX,(z0+z1)/2,FY,flueM); cyl(G0,R+2,3,FX,65,FY,flueM); sph(G0,FX,z1,FY,R+.8,flueM);
