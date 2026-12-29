@@ -1599,8 +1599,7 @@ DATA.ward.forEach(w=>box(G.upper,w[0],w[1],w[2],w[3],320,560,mats.wood));
       put(a+.5,e-.5,d,2,39,mats.wood); }
   });
 })();
-// gas stove at the south wall of the living room where the table/chair under the stairs used to be (back against the wall, facing north); the flue rises to 195 cm,
-// bends 45 deg toward the middle of the stair void, then rises straight beside the wall under the projector screen, through the upper floor and out through the roof
+// gas stove against the east wall of the living room, below the upper-floor structural column; the flue runs under the ceiling to the column and up beside it
 (function(){
   // cast-iron gas stove modelled on the owner's photo: arched hood with grilled top plate, arched glass door with ceramic logs, ash drawer, cast feet
   const D=45, xF=978.7-5, xB=xF-D, yc=688, W=60, fx=(xB+xF)/2+3, fy=yc;
@@ -1608,7 +1607,7 @@ DATA.ward.forEach(w=>box(G.upper,w[0],w[1],w[2],w[3],320,560,mats.wood));
         brassM=new THREE.MeshStandardMaterial({color:0x9a7b3a,roughness:.4,metalness:.75}), glassM=new THREE.MeshStandardMaterial({color:0x2a2c2e,roughness:.15,metalness:.2,transparent:true,opacity:.35}),
         logM=new THREE.MeshStandardMaterial({color:0x4a4640,roughness:.95}), backM=new THREE.MeshStandardMaterial({color:0x151515,roughness:.9}),
         flueM=new THREE.MeshStandardMaterial({color:0x3b3d40,roughness:.7,metalness:.3}), silverM=new THREE.MeshStandardMaterial({color:0x9ea3a9,roughness:.4,metalness:.35,emissive:0x15181b}), darkIn=new THREE.MeshStandardMaterial({color:0x101113,roughness:.9});
-  const SX=318, SY=826;   // stove centre (cm); back against the wall y=850.3, facing -y
+  const SX=470, SY=826;   // stove centre (cm); back against the wall y=850.3, facing -y, beside the column that rises above it
   const g=new THREE.Group(); G.ground.add(g); g.rotation.y=-Math.PI/2; g.position.set((SX+yc)*M,0,(SY-(xB+xF)/2)*M);
   colliders.push({f:'g',x0:(SX-31)*M,x1:(SX+31)*M,z0:(SY-24)*M,z1:(SY+24)*M});
   const cyl=(gr,r,h,x,z,y,m)=>{ const c=new THREE.Mesh(new THREE.CylinderGeometry(r*M,r*M,h*M,24),m); c.position.set(x*M,z*M,y*M); c.castShadow=c.receiveShadow=true; gr.add(c); return c; };
@@ -1630,31 +1629,29 @@ DATA.ward.forEach(w=>box(G.upper,w[0],w[1],w[2],w[3],320,560,mats.wood));
   prof([[-W/2-3,50],[W/2+3,50],[W/2+3,53.2],[W/2,56],[0,63],[-W/2,56],[-W/2-3,53.2]].map(p=>p),D+4,xB-2,ironM);   // arched hood with the rim
   box(g,xB+8,yc-22,xB+D-8,yc+22,59,63.5,ironL,false);                                      // flat top plate
   [-12,12].forEach(d=>[0,1,2,3,4].forEach(k=>box(g,xB+12+k*3.4,yc+d-6,xB+13.6+k*3.4,yc+d+6,63.5,64.1,backM,false)));   // grills
-  // flue (world coords, cm): rises to 195, shallow leg (~20 deg) across the stair void to the west wall of the void (y=582), 90 deg turn along that wall,
-  // then climbs at 45 deg along the wall to the south wall, through the wall; outside a thicker silver pipe turns up to an H-cap under the eave
-  const R=6, RO=15, FX=SX, FY=SY+3, z0=63.5, z1=195, WX=140, WY=582, zW=298, WALL_IN=22.7, WALL_OUT=0, OX=-17, hz=485;
-  const G0=G.ground, GU=G.upper, V=(x,z,y)=>new THREE.Vector3(x*M,z*M,y*M);
+  // flue (world coords, cm): rises straight from the stove to just under the ground-floor ceiling, runs horizontally hugging the ceiling to the inner face of the
+  // east wall, then rises vertically beside (in front of) the structural column through the slab and the upper floor, out through the roof with an H-cap
+  const R=6, RO=8, FX=SX, FY=SY+3, z0=63.5, zc=267, CX=511, CY=834.3;
+  const G0=G.ground, GU=G.upper, GR=G.roof, V=(x,z,y)=>new THREE.Vector3(x*M,z*M,y*M);
   const sph=(gr,x,z,y,r,m)=>{ const q=new THREE.Mesh(new THREE.SphereGeometry(r*M,16,12),m); q.position.set(x*M,z*M,y*M); q.castShadow=true; gr.add(q); };
   const seg=(gr,a,b,r,m)=>{ const A=V(a[0],a[2],a[1]), B=V(b[0],b[2],b[1]), d=B.clone().sub(A), L=d.length();
     const c=new THREE.Mesh(new THREE.CylinderGeometry(r*M,r*M,L,24),m); c.position.copy(A.clone().add(B).multiplyScalar(.5)); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); c.castShadow=c.receiveShadow=true; gr.add(c); };
-  cyl(G0,R,z1-z0,FX,(z0+z1)/2,FY,flueM); cyl(G0,R+2,3,FX,65,FY,flueM); sph(G0,FX,z1,FY,R+.8,flueM);
-  seg(G0,[FX,FY,z1],[WX,WY,zW],R,flueM); sph(G0,WX,zW,WY,R+.8,flueM);                       // shallow leg across the void, elbow at the west wall
-  // 45-degree climb along the west wall of the void to the south wall; split where it passes the upper floor level (z=320)
-  const zAt=x=>zW+(WX-x), xc=WX-(320-zW);
-  seg(G0,[WX,WY,zW],[xc,WY,320],R,flueM); seg(GU,[xc,WY,320],[WALL_IN,WY,zAt(WALL_IN)],R,flueM); seg(GU,[WALL_IN,WY,zAt(WALL_IN)],[WALL_OUT,WY,zAt(WALL_OUT)],R,flueM);
-  [110,70].forEach(x=>{ const z=zAt(x); box(GU,x-1.5,573.8,x+1.5,WY-R+1,z-2,z+2,flueM,false); box(GU,x-3,WY-R-1,x+3,WY+R+1,z-R-2,z-R,flueM,false); });   // wall brackets
-  // outside: silver thick pipe continues up through the wall, turns vertical and ends in an H-cap
-  const zO=zAt(WALL_OUT), zE=zO+(WALL_OUT-OX);
-  box(GU,WALL_OUT-1,WY-RO-3,WALL_OUT,WY+RO+3,zO-RO-3,zO+RO+3,silverM,false);                  // wall plate
-  seg(GU,[WALL_OUT,WY,zO],[OX,WY,zE],RO,silverM); sph(GU,OX,zE,WY,RO+.8,silverM);
-  const col=new THREE.Mesh(new THREE.CylinderGeometry(RO*M,RO*M,(hz-zE)*M,28),silverM); col.position.set(OX*M,((zE+hz)/2)*M,WY*M); col.castShadow=true; GU.add(col);
-  [zE+18,zE+34].forEach(z=>cyl(GU,RO+2,3,OX,z,WY,silverM));
-  box(GU,WALL_OUT-.3,WY-4,OX+RO-2,WY+4,zE+14,zE+18,silverM,false);                            // wall bracket
-  // H-cap
-  cyl(GU,RO+2,4,OX,hz,WY,silverM);
-  const hr=9, hl=62, bar=cyl(GU,hr,hl*2,OX,hz+14,WY,silverM); bar.rotation.x=Math.PI/2;
-  [-hl,hl].forEach(d=>{ cyl(GU,hr,52,OX,hz+14,WY+d,silverM); cyl(GU,hr-1.6,.6,OX,hz+14+26,WY+d,darkIn); });
-  cyl(GU,hr+1,3,OX,hz+14,WY,silverM);
+  cyl(G0,R,zc-z0,FX,(z0+zc)/2,FY,flueM); cyl(G0,R+2,3,FX,65,FY,flueM); sph(G0,FX,zc,FY,R+.8,flueM);
+  seg(G0,[FX,FY,zc],[CX,CY,zc],R,flueM); sph(G0,CX,zc,CY,R+.8,flueM);                       // horizontal run just under the ceiling (z 280)
+  const zU=Zu(CX), zT=topS(CX);                                                              // roof underside / top at the flue
+  cyl(G0,R,280-zc,CX,(zc+280)/2,CY,flueM);                                                  // vertical start inside the ground-floor ceiling void
+  cyl(GU,R,zU-280,CX,(280+zU)/2,CY,flueM);                                                  // up through the slab and the whole upper floor
+  [330,450,570].forEach(z=>{ cyl(GU,R+1.6,3,CX,z,CY,flueM); box(GU,CX-2.5,CY+R,CX+2.5,841.2,z-2,z+2,flueM,false); });   // clamps tying the pipe to the column face
+  // above the roof: thicker silver pipe with a flashing collar and an H-cap
+  const zH=zT+75;
+  cyl(GR,R+1.5,zT+12-zU+8,CX,(zU-8+zT+12)/2,CY,silverM);
+  cyl(GR,RO+3,3,CX,zT+2,CY,silverM);
+  cyl(GR,RO,zH-(zT+12),CX,(zT+12+zH)/2,CY,silverM);
+  [zT+30,zT+52].forEach(z=>cyl(GR,RO+1.5,3,CX,z,CY,silverM));
+  cyl(GR,RO+2,4,CX,zH,CY,silverM);
+  { const hr=7, hl=34, hy=zH+12, bar=cyl(GR,hr,hl*2,CX,hy,CY,silverM); bar.rotation.x=Math.PI/2;
+    [-hl,hl].forEach(d=>{ cyl(GR,hr,44,CX,hy,CY+d,silverM); cyl(GR,hr-1.4,.6,CX,hy+22,CY+d,darkIn); });
+    cyl(GR,hr+1,3,CX,hy,CY,silverM); }
 })();
 // laundry chute: round shaft in the upper bathroom (between the shower and the wall) with a hatch, falling to a laundry basket in the ground-floor laundry room
 (function(){
