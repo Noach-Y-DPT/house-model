@@ -1630,7 +1630,7 @@ DATA.ward.forEach(w=>box(G.upper,w[0],w[1],w[2],w[3],320,560,mats.wood));
   box(g,xB+8,yc-22,xB+D-8,yc+22,59,63.5,ironL,false);                                      // flat top plate
   [-12,12].forEach(d=>[0,1,2,3,4].forEach(k=>box(g,xB+12+k*3.4,yc+d-6,xB+13.6+k*3.4,yc+d+6,63.5,64.1,backM,false)));   // grills
   // flue (world coords, cm): rises straight from the stove to just under the ground-floor ceiling, runs horizontally hugging the ceiling to the inner face of the
-  // east wall, then rises vertically beside (in front of) the structural column through the slab and the upper floor, out through the roof with an H-cap
+  // east wall, then rises beside the storeroom door and leaves sideways through the wall between the two roofs
   const R=6, RO=8, FX=SX, FY=SY+3, z0=63.5, zc=267, CX=603.6, CY=750.3;   // CX,CY: beside the storeroom door, on the family-room side of the wall x=610, between the sofa end (y 742) and the door jamb (y 758)
   const G0=G.ground, GU=G.upper, GR=G.roof, V=(x,z,y)=>new THREE.Vector3(x*M,z*M,y*M);
   const sph=(gr,x,z,y,r,m)=>{ const q=new THREE.Mesh(new THREE.SphereGeometry(r*M,16,12),m); q.position.set(x*M,z*M,y*M); q.castShadow=true; gr.add(q); };
@@ -1638,20 +1638,20 @@ DATA.ward.forEach(w=>box(G.upper,w[0],w[1],w[2],w[3],320,560,mats.wood));
     const c=new THREE.Mesh(new THREE.CylinderGeometry(r*M,r*M,L,24),m); c.position.copy(A.clone().add(B).multiplyScalar(.5)); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); c.castShadow=c.receiveShadow=true; gr.add(c); };
   cyl(G0,R,zc-z0,FX,(z0+zc)/2,FY,flueM); cyl(G0,R+2,3,FX,65,FY,flueM); sph(G0,FX,zc,FY,R+.8,flueM);
   seg(G0,[FX,FY,zc],[CX,CY,zc],R,flueM); sph(G0,CX,zc,CY,R+.8,flueM);                       // one straight run just under the ceiling (z 280) directly to the rise point, no extra sideways bend
-  const zU=Zu(CX), zT=topS(CX);                                                              // roof underside / top at the flue
+  const zE=745, XW=RF.rx, OX=XW+RO+4, zTop=topS(XW), zH=zTop+70;                        // exit through the vertical wall between the two roofs (x 634-646, solid at this y), then up outside
   cyl(G0,R,280-zc,CX,(zc+280)/2,CY,flueM);                                                  // vertical start inside the ground-floor ceiling void
-  cyl(GU,R,zU-280,CX,(280+zU)/2,CY,flueM);                                                  // up through the slab and the whole upper floor
+  cyl(GU,R,zE-280,CX,(280+zE)/2,CY,flueM); sph(GU,CX,zE,CY,R+.8,flueM);                    // up through the slab and the upper floor, elbow under the roof
   [330,450,570].forEach(z=>{ cyl(GU,R+1.6,3,CX,z,CY,flueM); box(GU,CX+R,CY-2.5,610.1,CY+2.5,z-2,z+2,flueM,false); });   // clamps tying the pipe to the storeroom wall
-  // above the roof: thicker silver pipe with a flashing collar and an H-cap
-  const zH=zT+75;
-  cyl(GR,R+1.5,zT+12-zU+8,CX,(zU-8+zT+12)/2,CY,silverM);
-  cyl(GR,RO+3,3,CX,zT+2,CY,silverM);
-  cyl(GR,RO,zH-(zT+12),CX,(zT+12+zH)/2,CY,silverM);
-  [zT+30,zT+52].forEach(z=>cyl(GR,RO+1.5,3,CX,z,CY,silverM));
-  cyl(GR,RO+2,4,CX,zH,CY,silverM);
-  { const hr=7, hl=34, hy=zH+12, bar=cyl(GR,hr,hl*2,CX,hy,CY,silverM); bar.rotation.x=Math.PI/2;
-    [-hl,hl].forEach(d=>{ cyl(GR,hr,44,CX,hy,CY+d,silverM); cyl(GR,hr-1.4,.6,CX,hy+22,CY+d,darkIn); });
-    cyl(GR,hr+1,3,CX,hy,CY,silverM); }
+  seg(GU,[CX,CY,zE],[XW-.5,CY,zE],R,flueM);                                                  // horizontal leg through the interior wall and the roof-step wall
+  // outside, above the lower roof: thicker silver pipe, elbow, vertical to an H-cap above the high roof edge
+  box(GR,XW,CY-RO-3,XW+1,CY+RO+3,zE-RO-3,zE+RO+3,silverM,false);                              // wall plate
+  seg(GR,[XW,CY,zE],[OX,CY,zE],RO,silverM); sph(GR,OX,zE,CY,RO+.8,silverM);
+  cyl(GR,RO,zH-zE,OX,(zE+zH)/2,CY,silverM);
+  [zE+30,zTop-8].forEach(z=>{ cyl(GR,RO+1.5,3,OX,z,CY,silverM); box(GR,XW,CY-2.5,OX-RO,CY+2.5,z-2,z+2,silverM,false); });   // wall brackets
+  cyl(GR,RO+2,4,OX,zH,CY,silverM);
+  { const hr=7, hl=34, hy=zH+12, bar=cyl(GR,hr,hl*2,OX,hy,CY,silverM); bar.rotation.x=Math.PI/2;
+    [-hl,hl].forEach(d=>{ cyl(GR,hr,44,OX,hy,CY+d,silverM); cyl(GR,hr-1.4,.6,OX,hy+22,CY+d,darkIn); });
+    cyl(GR,hr+1,3,OX,hy,CY,silverM); }
 })();
 // laundry chute: round shaft in the upper bathroom (between the shower and the wall) with a hatch, falling to a laundry basket in the ground-floor laundry room
 (function(){
