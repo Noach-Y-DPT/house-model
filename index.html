@@ -1599,7 +1599,7 @@ DATA.ward.forEach(w=>box(G.upper,w[0],w[1],w[2],w[3],320,560,mats.wood));
       put(a+.5,e-.5,d,2,39,mats.wood); }
   });
 })();
-// gas stove against the east wall of the living room, below the upper-floor structural column; the flue runs under the ceiling to the column and up beside it
+// gas stove against the east wall of the living room next to the ground-floor glazing; the flue runs under the ceiling to the upper-floor structural column and up beside it
 (function(){
   // cast-iron gas stove modelled on the owner's photo: arched hood with grilled top plate, arched glass door with ceramic logs, ash drawer, cast feet
   const D=45, xF=978.7-5, xB=xF-D, yc=688, W=60, fx=(xB+xF)/2+3, fy=yc;
@@ -1607,7 +1607,7 @@ DATA.ward.forEach(w=>box(G.upper,w[0],w[1],w[2],w[3],320,560,mats.wood));
         brassM=new THREE.MeshStandardMaterial({color:0x9a7b3a,roughness:.4,metalness:.75}), glassM=new THREE.MeshStandardMaterial({color:0x2a2c2e,roughness:.15,metalness:.2,transparent:true,opacity:.35}),
         logM=new THREE.MeshStandardMaterial({color:0x4a4640,roughness:.95}), backM=new THREE.MeshStandardMaterial({color:0x151515,roughness:.9}),
         flueM=new THREE.MeshStandardMaterial({color:0x3b3d40,roughness:.7,metalness:.3}), silverM=new THREE.MeshStandardMaterial({color:0x9ea3a9,roughness:.4,metalness:.35,emissive:0x15181b}), darkIn=new THREE.MeshStandardMaterial({color:0x101113,roughness:.9});
-  const SX=470, SY=826;   // stove centre (cm); back against the wall y=850.3, facing -y, beside the column that rises above it
+  const SX=625, SY=1025.3;   // stove centre (cm); back against the east wall (inner face y=1049.5), facing -y, just west of the ground-floor glazing (x 660-908)
   const g=new THREE.Group(); G.ground.add(g); g.rotation.y=-Math.PI/2; g.position.set((SX+yc)*M,0,(SY-(xB+xF)/2)*M);
   colliders.push({f:'g',x0:(SX-31)*M,x1:(SX+31)*M,z0:(SY-24)*M,z1:(SY+24)*M});
   const cyl=(gr,r,h,x,z,y,m)=>{ const c=new THREE.Mesh(new THREE.CylinderGeometry(r*M,r*M,h*M,24),m); c.position.set(x*M,z*M,y*M); c.castShadow=c.receiveShadow=true; gr.add(c); return c; };
@@ -1637,7 +1637,8 @@ DATA.ward.forEach(w=>box(G.upper,w[0],w[1],w[2],w[3],320,560,mats.wood));
   const seg=(gr,a,b,r,m)=>{ const A=V(a[0],a[2],a[1]), B=V(b[0],b[2],b[1]), d=B.clone().sub(A), L=d.length();
     const c=new THREE.Mesh(new THREE.CylinderGeometry(r*M,r*M,L,24),m); c.position.copy(A.clone().add(B).multiplyScalar(.5)); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); c.castShadow=c.receiveShadow=true; gr.add(c); };
   cyl(G0,R,zc-z0,FX,(z0+zc)/2,FY,flueM); cyl(G0,R+2,3,FX,65,FY,flueM); sph(G0,FX,zc,FY,R+.8,flueM);
-  seg(G0,[FX,FY,zc],[CX,CY,zc],R,flueM); sph(G0,CX,zc,CY,R+.8,flueM);                       // horizontal run just under the ceiling (z 280)
+  seg(G0,[FX,FY,zc],[FX,CY,zc],R,flueM); sph(G0,FX,zc,CY,R+.8,flueM);                       // horizontal run just under the ceiling (z 280): first along the east side
+  seg(G0,[FX,CY,zc],[CX,CY,zc],R,flueM); sph(G0,CX,zc,CY,R+.8,flueM);                       // then west to the column (above the bookcase, z 240)
   const zU=Zu(CX), zT=topS(CX);                                                              // roof underside / top at the flue
   cyl(G0,R,280-zc,CX,(zc+280)/2,CY,flueM);                                                  // vertical start inside the ground-floor ceiling void
   cyl(GU,R,zU-280,CX,(280+zU)/2,CY,flueM);                                                  // up through the slab and the whole upper floor
