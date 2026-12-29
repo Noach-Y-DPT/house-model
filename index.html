@@ -1631,18 +1631,18 @@ DATA.ward.forEach(w=>box(G.upper,w[0],w[1],w[2],w[3],320,560,mats.wood));
   [-12,12].forEach(d=>[0,1,2,3,4].forEach(k=>box(g,xB+12+k*3.4,yc+d-6,xB+13.6+k*3.4,yc+d+6,63.5,64.1,backM,false)));   // grills
   // flue (world coords, cm): rises straight from the stove to just under the ground-floor ceiling, runs horizontally hugging the ceiling to the inner face of the
   // east wall, then rises vertically beside (in front of) the structural column through the slab and the upper floor, out through the roof with an H-cap
-  const R=6, RO=8, FX=SX, FY=SY+3, z0=63.5, zc=267, CX=511, CY=834.3;
+  const R=6, RO=8, FX=SX, FY=SY+3, z0=63.5, zc=267, CX=603.6, CY=750.3;   // CX,CY: beside the storeroom door, on the family-room side of the wall x=610, between the sofa end (y 742) and the door jamb (y 758)
   const G0=G.ground, GU=G.upper, GR=G.roof, V=(x,z,y)=>new THREE.Vector3(x*M,z*M,y*M);
   const sph=(gr,x,z,y,r,m)=>{ const q=new THREE.Mesh(new THREE.SphereGeometry(r*M,16,12),m); q.position.set(x*M,z*M,y*M); q.castShadow=true; gr.add(q); };
   const seg=(gr,a,b,r,m)=>{ const A=V(a[0],a[2],a[1]), B=V(b[0],b[2],b[1]), d=B.clone().sub(A), L=d.length();
     const c=new THREE.Mesh(new THREE.CylinderGeometry(r*M,r*M,L,24),m); c.position.copy(A.clone().add(B).multiplyScalar(.5)); c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()); c.castShadow=c.receiveShadow=true; gr.add(c); };
   cyl(G0,R,zc-z0,FX,(z0+zc)/2,FY,flueM); cyl(G0,R+2,3,FX,65,FY,flueM); sph(G0,FX,zc,FY,R+.8,flueM);
   seg(G0,[FX,FY,zc],[FX,CY,zc],R,flueM); sph(G0,FX,zc,CY,R+.8,flueM);                       // horizontal run just under the ceiling (z 280): first along the east side
-  seg(G0,[FX,CY,zc],[CX,CY,zc],R,flueM); sph(G0,CX,zc,CY,R+.8,flueM);                       // then west to the column (above the bookcase, z 240)
+  seg(G0,[FX,CY,zc],[CX,CY,zc],R,flueM); sph(G0,CX,zc,CY,R+.8,flueM);                       // then west to the storeroom wall
   const zU=Zu(CX), zT=topS(CX);                                                              // roof underside / top at the flue
   cyl(G0,R,280-zc,CX,(zc+280)/2,CY,flueM);                                                  // vertical start inside the ground-floor ceiling void
   cyl(GU,R,zU-280,CX,(280+zU)/2,CY,flueM);                                                  // up through the slab and the whole upper floor
-  [330,450,570].forEach(z=>{ cyl(GU,R+1.6,3,CX,z,CY,flueM); box(GU,CX-2.5,CY+R,CX+2.5,841.2,z-2,z+2,flueM,false); });   // clamps tying the pipe to the column face
+  [330,450,570].forEach(z=>{ cyl(GU,R+1.6,3,CX,z,CY,flueM); box(GU,CX+R,CY-2.5,610.1,CY+2.5,z-2,z+2,flueM,false); });   // clamps tying the pipe to the storeroom wall
   // above the roof: thicker silver pipe with a flashing collar and an H-cap
   const zH=zT+75;
   cyl(GR,R+1.5,zT+12-zU+8,CX,(zU-8+zT+12)/2,CY,silverM);
