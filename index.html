@@ -74,6 +74,7 @@
   <button id="mG" class="on">קומת קרקע</button>
   <button id="mU" class="on">קומה עליונה</button>
   <button id="tRoof" class="on">גג</button>
+  <button id="tPV" class="on">פאנלים סולאריים</button>
   <button id="tLbl">שמות חדרים</button>
   <button id="tPan">הזזת מוקד</button>
   <button id="tBase">בית השכן מתחת</button>
@@ -1389,6 +1390,17 @@ function slab(g,x0,x1,y0,y1,z0,z1,t,mat){ // top surface z0 at x0 -> z1 at x1, v
       slab(G.roof,x0+4,x1-4,c[0]+4,c[1]-4,topS(x0+4)+th+3.8,topS(x1-4)+th+3.8,th,mats.collector);
       for(let k=1;k<5;k++){ const xm=x0+4+(x1-x0-8)*k/5; slab(G.roof,xm-.6,xm+.6,c[0]+4,c[1]-4,topS(xm)+th+4.4,topS(xm+1.2)+th+4.4,th,mats.alu); }
     }); }
+  // photovoltaic panels over the whole roof (south AND north planes), kept in their own group so a button can remove just them; the existing solar water collectors stay
+  { const pvG=new THREE.Group(); G.roof.add(pvG); window.__pv=pvG;
+    const PW=100, PL=160.5, GAP=3, H0=6, TH=4, TOP=x=>x<=RF.rx?topS(x):topN(x), m0=0.01, frameM=mats.alu, cellM=new THREE.MeshStandardMaterial({color:0x101c33,roughness:.35,metalness:.25});
+    const panel=(x0,y0)=>{ const x1=x0+PL, y1=y0+PW, z0=TOP(x0)+H0, z1=TOP(x1)+H0;
+      slab(pvG,x0,x1,y0,y1,z0,z1,TH,frameM); slab(pvG,x0+2,x1-2,y0+2,y1-2,TOP(x0+2)+H0+.6,TOP(x1-2)+H0+.6,TH,cellM);
+      const xm=(x0+x1)/2; slab(pvG,xm-.4,xm+.4,y0+2,y1-2,TOP(xm-.4)+H0+1.2,TOP(xm+.4)+H0+1.2,TH,frameM); };
+    const blocked=(x0,y0)=>x0<176&&x0+PL>-25&&y0<898&&y0+PW>644;        // the two existing solar water collectors
+    const fill=(xs,ya,yb,tag)=>{ const n=Math.floor((yb-ya+GAP)/(PW+GAP)), off=(yb-ya-(n*PW+(n-1)*GAP))/2; xs.forEach(x0=>{ for(let k=0;k<n;k++){ const y0=ya+off+k*(PW+GAP); if(!(tag==='S'&&blocked(x0,y0))) panel(x0,y0); } }); };
+    fill([460.5-163.5*0,460.5-163.5*1,460.5-163.5*2,460.5-163.5*3],-5,880,'S');                       // south plane (faces south: low edge towards -x)
+    fill([676,839.5],375,876,'N1');                                                                     // north plane, east part
+    fill([676],10,315,'N2'); }                                                                          // north plane, west part
   // 3rd collector: steel stand near the balcony parapet, facing SOUTH (low edge to the south = -x), tilted 30 deg
   { const th=30*Math.PI/180, L=200, W=120, yc=1135, x0=70, x1=x0+L*Math.cos(th), zf=320+40, zTop=zf+L*Math.sin(th);
     const g=new THREE.Group(); g.position.set(((x0+x1)/2)*M,((zf+zTop)/2)*M,yc*M); g.rotation.z=th; G.upper.add(g);
@@ -1759,6 +1771,7 @@ function apply(){
 $('mG').onclick=()=>{ if(walking)stopWalk(); gOn=!gOn; apply(); }; $('mU').onclick=()=>{ if(walking)stopWalk(); uOn=!uOn; apply(); };
 $('tRoof').onclick=()=>{roofOn=!roofOn;apply();};
 $('tLbl').onclick=()=>{labelsOn=!labelsOn;apply();};
+$('tPV').onclick=()=>{ window.__pv.visible=!window.__pv.visible; $('tPV').classList.toggle('on',window.__pv.visible); };
 $('tBase').onclick=()=>{window.__lawn.visible=!window.__lawn.visible;$('tBase').classList.toggle('on',!window.__lawn.visible);};
 
 const controls=new THREE.OrbitControls(camera,canvas);
